@@ -1,0 +1,19 @@
+{
+  "name": "popcorn",
+  "version": "1.0.0",
+  "description": "A shared checklist for the popcorn question at Web Chef Weekly, built on Cloudflare Workers and Durable Objects.",
+  "homepage": "https://popcorn.jim-vomero.workers.dev",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Four Kitchens",
+  "type": "module",
+  "keywords": ["cloudflare-workers", "durable-objects", "websocket"],
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

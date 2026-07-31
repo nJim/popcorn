@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popcorn</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cg fill='%230eb747'%3E%3Crect x='2' y='0' width='2' height='2'/%3E%3Crect x='0' y='2' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='4' y='2' width='2' height='2'/%3E%3Crect x='2' y='4' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest-deep:#08200d;
+    --ink:#08200d;
+    --kelly:#0eb747;
+    --kelly-dark:#0b9239;
+    --cream:#f8f5ec;
+    --cream-bright:#fffdf6;
+    --popped-ink:#1c2f1f;
+    --quiet:#456050;
+    --line:rgba(8,32,13,.18);
+    --line-strong:rgba(8,32,13,.25);
+    --hatch:rgba(28,47,31,.16);
+    --sans:"Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --pixel:"Silkscreen", "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:26px 16px 56px;
+    background:var(--forest-deep); color:var(--ink);
+    font-family:var(--sans); -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px; margin:0 auto}
+
+  .app{
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:4px; overflow:hidden;
+    box-shadow:0 12px 32px -18px rgba(0,0,0,.6);
+    position:relative;
+  }
+
+  /* the rim: a popcorn-bucket band, not a scatter of confetti */
+  .rim{
+    height:10px;
+    background:repeating-linear-gradient(90deg,
+      var(--kelly) 0 14px, var(--cream) 14px 28px);
+  }
+
+  .top{padding:17px 20px 16px; border-bottom:1px solid var(--line)}
+  .mark{
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:13px;
+  }
+  .logo-kernel{width:13px; height:13px; flex:none}
+  .logo-kernel rect{fill:var(--ink)}
+  .mark .wordmark{
+    font-family:var(--sans); font-weight:800; font-size:16px; letter-spacing:-.01em;
+    color:var(--ink);
+  }
+  .mark .meet{
+    font-family:var(--pixel); font-size:10px; font-weight:400; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--quiet);
+    padding-left:9px; margin-left:1px; border-left:1px solid var(--line);
+  }
+
+  .prompt{
+    display:flex; align-items:flex-start; gap:12px;
+  }
+  .question{
+    flex:1; font-size:20px; line-height:1.35; font-weight:600;
+    letter-spacing:-.01em;
+    border:0; border-bottom:1px dashed var(--line);
+    background:transparent; color:var(--ink); font-family:var(--sans);
+    padding:0 0 6px; resize:none; overflow:hidden;
+  }
+  .question:focus{outline:0; border-bottom-color:var(--ink)}
+  .tally{
+    flex:none; text-align:right; padding-top:4px;
+    font-family:var(--pixel); font-size:9.5px; font-weight:400; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--quiet); line-height:1.7;
+  }
+  .tally strong{
+    display:block; font-family:var(--sans); font-weight:800;
+    font-size:24px; letter-spacing:-.02em; color:var(--ink);
+    text-transform:none;
+  }
+
+  .grid{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-left:1px solid var(--line-strong); border-top:1px solid var(--line-strong);
+  }
+  @media(max-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:400px){.grid{grid-template-columns:repeat(2,1fr)}}
+
+  /* one grid cell: the card button plus its independently focusable skip button */
+  .cell{
+    position:relative;
+    border-right:1px solid var(--line-strong); border-bottom:1px solid var(--line-strong);
+  }
+
+  .card{
+    width:100%; height:100%; position:relative; background:var(--cream);
+    border:0; font:inherit; color:var(--ink); cursor:pointer;
+    padding:17px 8px 14px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:9px;
+    transition:background .18s, opacity .18s;
+  }
+  .card:hover{background:var(--cream-bright)}
+  .card:focus-visible{outline:2px solid var(--kelly); outline-offset:-3px}
+
+  .face{
+    width:52px; height:52px; border-radius:50%;
+    background:var(--cream-bright); border:2px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:15px; letter-spacing:.02em;
+    color:var(--ink); position:relative;
+    transition:border-color .18s, background .18s, color .18s, opacity .18s;
+  }
+  .face .photo{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; border-radius:50%; transition:filter .18s;
+  }
+  .name{font-size:13px; font-weight:600; letter-spacing:-.01em; color:var(--ink)}
+
+  /* state badge, bottom right of the face */
+  .badge{
+    position:absolute; right:-7px; bottom:-4px;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--cream-bright); border:2px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center;
+    padding:5px;
+  }
+  .badge svg{width:100%; height:100%; display:block}
+  .badge .corn{display:none; fill:none; stroke:var(--popped-ink); stroke-width:1.3}
+  .badge .seed{display:block; fill:none; stroke:var(--ink); stroke-width:1.4}
+
+  /* answered: a hatch pattern reading as "no longer playable", not a color wash */
+  .card.popped{
+    background:repeating-linear-gradient(45deg,
+      var(--cream) 0px, var(--cream) 5px,
+      var(--hatch) 5px, var(--hatch) 6px);
+  }
+  .card.popped .face{border-color:var(--popped-ink); color:var(--popped-ink)}
+  .card.popped .face .photo{filter:grayscale(.7)}
+  .card.popped .name{color:var(--popped-ink)}
+  .card.popped .badge{border-color:var(--popped-ink)}
+  .card.popped .badge .seed{display:none}
+  .card.popped .badge .corn{display:block}
+
+  /* the un-pop target sits on the badge itself */
+  .card.popped .badge{cursor:pointer}
+  .card.popped .badge:hover{border-color:var(--ink)}
+
+  /* away: stays on the light card, muted and dashed */
+  .card.away .face{opacity:.45; border-style:dashed}
+  .card.away .face .photo{filter:grayscale(1)}
+  .card.away .name{color:var(--quiet); font-weight:500}
+  .card.away .badge{border-style:dashed; opacity:.55}
+  .card.away .badge .seed,.card.away .badge .corn{display:none}
+
+  /* a real sibling button, not a span inside .card, so it has its own keyboard focus stop */
+  .skip{
+    position:absolute; top:4px; left:4px;
+    width:26px; height:26px; border-radius:50%;
+    border:0; background:transparent; cursor:pointer; font:inherit;
+    color:var(--quiet); font-size:15px; line-height:1;
+    opacity:0; transition:opacity .14s, color .14s;
+  }
+  .cell:hover .skip, .cell:focus-within .skip{opacity:1}
+  .skip:hover{color:var(--ink)}
+  .skip:focus-visible{opacity:1; outline:2px solid var(--kelly); outline-offset:1px}
+  .card.away ~ .skip{opacity:1; color:var(--ink)}
+
+  /* the pop: a kelly flash on the badge, square particles thrown outward */
+  @keyframes burst{
+    0%{transform:scale(.45); box-shadow:0 0 0 0 rgba(14,183,71,.65)}
+    40%{box-shadow:0 0 0 8px rgba(14,183,71,.22)}
+    62%{transform:scale(1.28)}
+    100%{transform:scale(1); box-shadow:0 0 0 0 rgba(14,183,71,0)}
+  }
+  @keyframes fling{
+    0%{transform:translate(0,0) rotate(0deg) scale(1); opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.3); opacity:0}
+  }
+  .card.bursting .badge{animation:burst .34s cubic-bezier(.2,1.5,.4,1)}
+  .bit{
+    position:absolute; left:50%; top:44%;
+    width:7px; height:7px; background:var(--kelly);
+    pointer-events:none; animation:fling .5s ease-out forwards;
+  }
+  @media(prefers-reduced-motion:reduce){
+    .card.bursting .badge{animation:none}
+    .bit{display:none}
+  }
+
+  .foot{display:flex; gap:9px; align-items:center; padding:14px 20px; flex-wrap:wrap}
+  .btn{
+    font-family:var(--pixel); font-size:11px; font-weight:400;
+    letter-spacing:.1em; text-transform:uppercase; cursor:pointer;
+    border:1.5px solid var(--kelly); border-radius:6px;
+    background:var(--kelly); color:var(--forest-deep); padding:10px 16px;
+  }
+  .btn:hover{background:var(--kelly-dark); border-color:var(--kelly-dark)}
+  .btn.plain{
+    background:transparent; border-color:var(--line); color:var(--quiet);
+    border-radius:999px;
+  }
+  .btn.plain:hover{border-color:var(--ink); color:var(--ink)}
+  .grow{flex:1}
+  .hint{font-family:var(--sans); font-size:11.5px; color:var(--quiet); padding:0 20px 16px; line-height:1.5}
+
+  /* larger displays: the board is often read from across a room, so scale people and icons up */
+  @media(min-width:1000px){
+    .card{padding:22px 10px 18px; gap:12px}
+    .face{width:72px; height:72px; font-size:21px; border-width:3px}
+    .name{font-size:18px}
+    .badge{width:36px; height:36px; padding:7px; border-width:3px; right:-9px; bottom:-5px}
+    .skip{width:36px; height:36px; font-size:20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="app">
+
+  <div class="rim"></div>
+
+  <div class="top">
+    <div class="mark">
+      <svg class="logo-kernel" viewBox="0 0 6 6" aria-hidden="true"><rect x="2" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="2" y="4" width="2" height="2"/></svg>
+      <span class="wordmark">Popcorn</span>
+      <span class="meet">Web Chef Weekly</span>
+    </div>
+    <div class="prompt">
+      <textarea class="question" rows="2" aria-label="Question of the week">What is the worst piece of software you have ever been paid to work on?</textarea>
+      <div class="tally"><strong id="left">3</strong> still to pop</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot">
+    <button class="btn" id="fresh">Pop a new batch</button>
+    <span class="grow"></span>
+    <button class="btn plain" id="back">Bring everyone back</button>
+  </div>
+  <div class="hint">Tap a face when they answer. Tap the popped kernel to put them back.</div>
+
+</div>
+</div>
+
+<script>
+const SEED = '<path class="seed" d="M12 2.6c4.1 2.1 6.7 5.7 6.7 9.8 0 4.4-3 7.9-6.7 7.9s-6.7-3.5-6.7-7.9c0-4.1 2.6-7.7 6.7-9.8z"/>';
+const CORN = '<g class="corn"><circle cx="8.2" cy="8.6" r="5"/><circle cx="15.8" cy="7.8" r="4.8"/><circle cx="6.2" cy="15.2" r="4.4"/><circle cx="17.8" cy="14.8" r="4.4"/><circle cx="12" cy="14.4" r="5.6"/></g>';
+
+const gridEl = document.getElementById('grid');
+const leftEl = document.getElementById('left');
+const questionEl = document.querySelector('.question');
+const freshBtn = document.getElementById('fresh');
+const backBtn = document.getElementById('back');
+const hintEl = document.querySelector('.hint');
+const defaultHint = hintEl.textContent;
+
+let socket;
+let rosterBuilt = false;
+const cardEls = new Map(); // id -> card button
+let prevAnswered = null;   // Set from the previous snapshot, or null before the first one
+let questionTimer = null;
+let lastSentQuestion = '';
+
+function buildGrid(roster){
+  gridEl.innerHTML = '';
+  cardEls.clear();
+  roster.forEach((person) => {
+    // Each person gets a cell with two independent buttons: the card (pop/undo) and
+    // skip. They used to be one button with a span inside it, which meant a keyboard
+    // Enter/Space press could never reach the skip or undo targets, since the click
+    // event's target is always the button itself, never a descendant. Real sibling
+    // buttons give both a proper tab stop.
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.setAttribute('aria-pressed', 'false');
+    card.innerHTML =
+      '<span class="face">' + person.initials +
+        (person.photo ? '<img class="photo" src="' + person.photo + '" alt="">' : '') +
+        '<span class="badge" role="presentation"><svg viewBox="0 0 24 24" stroke-linejoin="round">' + SEED + CORN + '</svg></span>' +
+      '</span>' +
+      '<span class="name">' + person.name + '</span>';
+
+    const photo = card.querySelector('.photo');
+    if (photo) photo.addEventListener('error', () => photo.remove());
+
+    card.addEventListener('click', () => {
+      if (card.classList.contains('away')) return;
+      send({ type: 'toggleAnswered', id: person.id });
+    });
+
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'skip';
+    skip.title = 'Sitting this one out';
+    skip.setAttribute('aria-label', 'Mark ' + person.name + ' as sitting this one out');
+    skip.textContent = '×';
+    skip.addEventListener('click', () => {
+      send({ type: 'toggleAway', id: person.id });
+    });
+
+    cell.append(card, skip);
+    gridEl.appendChild(cell);
+    cardEls.set(person.id, card);
+  });
+}
+
+function pop(card){
+  card.classList.add('popped','bursting');
+  setTimeout(() => card.classList.remove('bursting'), 360);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let k = 0; k < 6; k++){
+    const b = document.createElement('span');
+    b.className = 'bit';
+    const a = (Math.PI * 2 * k) / 6 + Math.random();
+    b.style.setProperty('--dx', Math.cos(a) * 32 + 'px');
+    b.style.setProperty('--dy', Math.sin(a) * 32 - 6 + 'px');
+    b.style.setProperty('--rot', (Math.random() * 180 - 90) + 'deg');
+    card.appendChild(b);
+    setTimeout(() => b.remove(), 520);
+  }
+}
+
+function applySnapshot(data){
+  if (!rosterBuilt) {
+    buildGrid(data.roster);
+    rosterBuilt = true;
+  }
+
+  const newAnswered = new Set(data.answered);
+  const newAway = new Set(data.away);
+  // The server never diffs (see SPEC.md), it always pushes a full snapshot. This diff
+  // is purely local: it is how we know which ids are newly answered so the pop
+  // animation plays once, on the transition, instead of replaying for every card on
+  // every unrelated change or re-bursting everyone already popped on first load.
+  const justPopped = prevAnswered === null
+    ? []
+    : data.answered.filter((id) => !prevAnswered.has(id));
+
+  cardEls.forEach((card, id) => {
+    card.classList.toggle('away', newAway.has(id));
+    const isAnswered = newAnswered.has(id);
+    card.setAttribute('aria-pressed', String(isAnswered));
+    if (justPopped.includes(id)) {
+      pop(card);
+    } else {
+      card.classList.toggle('popped', isAnswered);
+    }
+  });
+
+  prevAnswered = newAnswered;
+  backBtn.hidden = newAway.size === 0;
+  const here = data.roster.filter((p) => !newAway.has(p.id));
+  leftEl.textContent = here.filter((p) => !newAnswered.has(p.id)).length;
+  hintEl.textContent = here.length > 0 && here.every((p) => newAnswered.has(p.id))
+    ? "Bag's empty. Everyone's popped."
+    : defaultHint;
+  updateQuestionField(data.question);
+}
+
+function updateQuestionField(question){
+  // Only ever write an incoming snapshot into the field when it does not have focus.
+  // Otherwise a snapshot triggered by someone else's click (or by our own echoed
+  // keystrokes) would stomp on whatever is being typed mid-edit.
+  if (document.activeElement !== questionEl) {
+    if (questionEl.value !== question) questionEl.value = question;
+    lastSentQuestion = question;
+  }
+}
+
+function sendQuestion(){
+  lastSentQuestion = questionEl.value;
+  send({ type: 'setQuestion', text: questionEl.value });
+}
+
+questionEl.addEventListener('input', () => {
+  clearTimeout(questionTimer);
+  questionTimer = setTimeout(sendQuestion, 300);
+});
+questionEl.addEventListener('blur', () => {
+  clearTimeout(questionTimer);
+  if (questionEl.value !== lastSentQuestion) sendQuestion();
+});
+
+freshBtn.addEventListener('click', () => {
+  clearTimeout(questionTimer);
+  questionEl.value = '';
+  lastSentQuestion = '';
+  send({ type: 'newBatch' });
+  questionEl.focus();
+  questionEl.select();
+});
+backBtn.addEventListener('click', () => {
+  send({ type: 'everyoneBack' });
+});
+
+function send(msg){
+  if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
+}
+
+function connect(){
+  // No reconnect-with-backoff and no disconnected indicator yet on purpose, that is
+  // still on the backlog in SPEC.md. A dropped socket today just goes quiet until a
+  // page reload.
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  socket = new WebSocket(proto + '//' + location.host + '/ws');
+  socket.addEventListener('message', (event) => {
+    let data;
+    try { data = JSON.parse(event.data); } catch { return; }
+    if (data.type === 'state') applySnapshot(data);
+  });
+}
+
+connect();
+</script>
+</body>
+</html>
