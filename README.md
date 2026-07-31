@@ -3,7 +3,7 @@
 A shared checklist for the popcorn question at Web Chef Weekly. Everyone opens the same
 page, you tap a face when that person answers, and the whole room sees who is left.
 
-It is live at https://****popcorn****.jim-vomero.workers.dev.
+It is live at https://{popcorn}.jim-vomero.workers.dev.
 
 Runs on the Cloudflare Workers free plan. One Durable Object holds the state for the
 meeting and fans it out over WebSockets, so every open tab stays in sync in real time.

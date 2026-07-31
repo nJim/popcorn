@@ -76,7 +76,7 @@ rerendered from real snapshots.
 
 Real headshots, one per person, cropped square and dropped in `public/faces/`.
 
-Live at https://****popcorn****.jim-vomero.workers.dev, deployed with `npx wrangler deploy`.
+Deployed with `npx wrangler deploy`.
 
 # Backlog
 
