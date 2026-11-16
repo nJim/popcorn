@@ -6,7 +6,6 @@
   { "id": "colleen",  "name": "Colleen",  "initials": "CC", "photo": "faces/colleen.jpg" },
   { "id": "dave",     "name": "Dave",     "initials": "DH", "photo": "faces/dave.jpg" },
   { "id": "duncan",   "name": "Duncan",   "initials": "DM", "photo": "faces/duncan.jpg" },
-  { "id": "edwin",    "name": "Edwin",    "initials": "ET", "photo": "faces/edwin.jpg" },
   { "id": "elia",     "name": "Elia",     "initials": "EM", "photo": "faces/elia.jpg" },
   { "id": "fabi",     "name": "Fabi",     "initials": "FF", "photo": "faces/fabi.jpg" },
   { "id": "jade",     "name": "Jade",     "initials": "J",  "photo": "faces/jade.jpg" },
@@ -21,6 +20,5 @@
   { "id": "roberto",  "name": "Roberto",  "initials": "RH", "photo": "faces/roberto.jpg" },
   { "id": "rodrigo",  "name": "Rodrigo",  "initials": "RE", "photo": "faces/rodrigo.jpg" },
   { "id": "shanice",  "name": "Shanice",  "initials": "SO", "photo": "faces/shanice.jpg" },
-  { "id": "si",       "name": "Si",       "initials": "SR", "photo": "faces/si.jpg" },
-  { "id": "theresa",  "name": "Theresa",  "initials": "TG", "photo": "faces/theresa.jpg" }
+  { "id": "si",       "name": "Si",       "initials": "SR", "photo": "faces/si.jpg" }
 ]
