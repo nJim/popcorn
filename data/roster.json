@@ -19,5 +19,6 @@
   { "id": "robert",   "name": "Robert",   "initials": "RA", "photo": "faces/robert.jpg" },
   { "id": "roberto",  "name": "Roberto",  "initials": "RH", "photo": "faces/roberto.jpg" },
   { "id": "rodrigo",  "name": "Rodrigo",  "initials": "RE", "photo": "faces/rodrigo.jpg" },
-  { "id": "si",       "name": "Si",       "initials": "SR", "photo": "faces/si.jpg" }
+  { "id": "si",       "name": "Si",       "initials": "SR", "photo": "faces/si.jpg" },
+  { "id": "travis",   "name": "Travis",   "initials": "TS", "photo": "faces/travis.jpg" }
 ]
